@@ -1,7 +1,13 @@
-import { assertNever, ThemeId } from '../data/TextValue.mjs';
+import { DEFAULT_LAYOUT_SPEC, LayoutSpec } from '../data/LayoutSpec.mjs';
+import { assertNever } from '../data/TextValue.mjs';
 import { REGION_NAMES, WorldCard } from '../data/WorldCard.mjs';
 import { MeterScale } from '../rules/MeterScale.mjs';
-import { ThemeCatalog } from './ThemeCatalog.mjs';
+import {
+  formatChoiceIndex,
+  renderCrestMotifSvg,
+  renderDividerMotifSvg,
+  ThemeCatalog,
+} from './ThemeCatalog.mjs';
 
 export function escapeHtml(rawText) {
   return String(rawText)
@@ -18,7 +24,7 @@ function renderChronicleInner(chronicle, spec) {
   const location = escapeHtml(chronicle.location.get());
   const timestamp = escapeHtml(chronicle.timestamp.get());
   const weather = escapeHtml(chronicle.weatherOrMood.get());
-  const era = escapeHtml(spec.eraTag);
+  const era = escapeHtml(spec.eraTag.get());
 
   return `<header class="pl-chronicle">
     <div class="pl-chronicle-topline">
@@ -42,7 +48,7 @@ function renderActorInner(actor, spec) {
   const disposition = escapeHtml(actor.disposition.get());
 
   return `<div class="pl-actor">
-    <div class="pl-crest-wrap">${spec.renderCrestSvg(monogram)}</div>
+    <div class="pl-crest-wrap">${renderCrestMotifSvg(spec, monogram)}</div>
     <div class="pl-actor-body">
       <div class="pl-actor-head">
         <h3 class="pl-actor-name">${name}</h3>
@@ -73,11 +79,11 @@ function renderDialogueInner(dialogue, spec) {
     <blockquote class="pl-utterance">${utterance}</blockquote>
     ${monologueHtml}
   </div>
-  <div class="pl-divider-ornament">${spec.renderDividerSvg()}</div>`;
+  <div class="pl-divider-ornament">${renderDividerMotifSvg(spec)}</div>`;
 }
 
 function renderMetersInner(meters, spec) {
-  const sectionLabel = escapeHtml(spec.sectionLabels.meters);
+  const sectionLabel = escapeHtml(spec.sectionLabels.meters.get());
   const rowsHtml = meters.items
     .map((slot) => {
       const slotId = escapeHtml(slot.id.get());
@@ -132,7 +138,7 @@ function renderMetersInner(meters, spec) {
 }
 
 function renderInventoryInner(inventory, spec) {
-  const sectionLabel = escapeHtml(spec.sectionLabels.inventory);
+  const sectionLabel = escapeHtml(spec.sectionLabels.inventory.get());
   if (inventory.items.length === 0) {
     return `<div class="pl-inventory">
       <div class="pl-section-header"><span>${sectionLabel}</span><span>0</span></div>
@@ -171,7 +177,7 @@ function renderChoicesInner(choices, spec) {
   const buttonsHtml = choices.items
     .map((slot, index) => {
       const slotId = escapeHtml(slot.id.get());
-      const indexMark = escapeHtml(spec.choiceIndex(index));
+      const indexMark = escapeHtml(formatChoiceIndex(spec.choiceNumeral, index));
       const label = escapeHtml(slot.label.get());
       const cueHtml = slot.cue.isEmpty()
         ? ''
@@ -207,16 +213,14 @@ export class RegionView {
     throw new TypeError('RegionView is a stateless per-region HTML renderer');
   }
 
-  // Pure function of ONLY (card.getRegion(regionName), themeId).
-  // Touching region A can never alter the rendered HTML string of region B.
-  static renderRegionInner(card, regionName, themeId) {
+  // Pure function of ONLY (card.getRegion(regionName), resolvedThemeSpec).
+  // LayoutSpec attributes live on the outer <article class="pl-card">, so layout shifts
+  // require ZERO innerHTML re-renders and mutate 0 [data-region] DOM nodes.
+  static renderRegionInner(card, regionName, themeOrId) {
     if (!(card instanceof WorldCard)) {
       throw new TypeError('RegionView.renderRegionInner expects a WorldCard');
     }
-    if (!(themeId instanceof ThemeId)) {
-      throw new TypeError('RegionView.renderRegionInner expects a ThemeId');
-    }
-    const spec = ThemeCatalog.getSpec(themeId);
+    const spec = ThemeCatalog.resolveThemeSpec(themeOrId);
 
     switch (regionName) {
       case 'chronicle':
@@ -236,22 +240,36 @@ export class RegionView {
     }
   }
 
-  static renderFullCard(card, themeId) {
+  static renderFullCard(card, themeOrId, layoutSpec = null) {
     if (!(card instanceof WorldCard)) {
       throw new TypeError('RegionView.renderFullCard expects a WorldCard');
     }
-    if (!(themeId instanceof ThemeId)) {
-      throw new TypeError('RegionView.renderFullCard expects a ThemeId');
+    const spec = ThemeCatalog.resolveThemeSpec(themeOrId);
+    const effectiveLayout = layoutSpec ?? spec.defaultLayout ?? DEFAULT_LAYOUT_SPEC;
+    if (!(effectiveLayout instanceof LayoutSpec)) {
+      throw new TypeError('RegionView.renderFullCard expects a LayoutSpec');
     }
+
+    const inlineVars = escapeHtml(ThemeCatalog.compileInlineStyleVars(spec));
     const sections = REGION_NAMES.map(
       (regionName) =>
         `<section class="pl-region" data-region="${regionName}">${RegionView.renderRegionInner(
           card,
           regionName,
-          themeId,
+          spec,
         )}</section>`,
     ).join('\n');
 
-    return `<article class="pl-card" data-theme="${escapeHtml(themeId.get())}">\n${sections}\n</article>`;
+    return `<article class="pl-card" data-theme="${escapeHtml(
+      spec.getCode(),
+    )}" data-surface-pattern="${escapeHtml(
+      spec.surfacePattern,
+    )}" data-arrangement="${escapeHtml(
+      effectiveLayout.arrangement,
+    )}" data-density="${escapeHtml(
+      effectiveLayout.density,
+    )}" data-meter-cols="${effectiveLayout.meterColumns}" data-choice-layout="${escapeHtml(
+      effectiveLayout.choiceLayout,
+    )}" style="${inlineVars}">\n${sections}\n</article>`;
   }
 }

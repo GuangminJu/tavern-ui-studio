@@ -1,7 +1,8 @@
+import { DEFAULT_LAYOUT_SPEC, LayoutSpec } from '../data/LayoutSpec.mjs';
 import { ThemeId } from '../data/TextValue.mjs';
+import { ThemeSpec } from '../data/ThemeSpec.mjs';
 import { WorldCard } from '../data/WorldCard.mjs';
 
-// Module-private token stands in for C++ private constructors in JavaScript ESM.
 const ConstructToken = Symbol('HistoryTimeline.Construct');
 
 export const HistoryMoveTag = Object.freeze({
@@ -11,11 +12,28 @@ export const HistoryMoveTag = Object.freeze({
   NoChange: 'NoChange',
 });
 
-function createFrame(stepIndex, card, themeId, touchedRegion, targetKey, summary) {
+function isValidThemeToken(candidate) {
+  return candidate instanceof ThemeId || candidate instanceof ThemeSpec;
+}
+
+function themeCodeOf(themeToken) {
+  return themeToken instanceof ThemeSpec ? themeToken.getCode() : themeToken.get();
+}
+
+function createFrame(
+  stepIndex,
+  card,
+  themeToken,
+  layoutSpec,
+  touchedRegion,
+  targetKey,
+  summary,
+) {
   return Object.freeze({
     stepIndex,
     card,
-    themeId,
+    themeId: themeToken,
+    layoutSpec,
     touchedRegion,
     targetKey,
     summary,
@@ -72,14 +90,30 @@ export class HistoryTimeline {
   #frames;
   #cursor;
 
-  static begin(initialCard, initialThemeId, summary = 'Loaded World-JSON baseline') {
+  static begin(
+    initialCard,
+    initialTheme,
+    summary = 'Loaded World-JSON baseline',
+    initialLayout = DEFAULT_LAYOUT_SPEC,
+  ) {
     if (!(initialCard instanceof WorldCard)) {
       throw new TypeError('HistoryTimeline.begin expects a WorldCard');
     }
-    if (!(initialThemeId instanceof ThemeId)) {
-      throw new TypeError('HistoryTimeline.begin expects a ThemeId');
+    if (!isValidThemeToken(initialTheme)) {
+      throw new TypeError('HistoryTimeline.begin expects a ThemeSpec or ThemeId');
     }
-    const rootFrame = createFrame(0, initialCard, initialThemeId, null, null, summary);
+    if (!(initialLayout instanceof LayoutSpec)) {
+      throw new TypeError('HistoryTimeline.begin expects a LayoutSpec');
+    }
+    const rootFrame = createFrame(
+      0,
+      initialCard,
+      initialTheme,
+      initialLayout,
+      null,
+      null,
+      summary,
+    );
     return new HistoryTimeline(ConstructToken, [rootFrame], 0);
   }
 
@@ -110,6 +144,7 @@ export class HistoryTimeline {
       nextStepIndex,
       nextCard,
       current.themeId,
+      current.layoutSpec,
       touchedRegion,
       targetKey,
       summary,
@@ -117,12 +152,50 @@ export class HistoryTimeline {
     return new HistoryTimeline(ConstructToken, [...kept, nextFrame], nextStepIndex);
   }
 
-  commitTheme(nextThemeId) {
-    if (!(nextThemeId instanceof ThemeId)) {
-      throw new TypeError('HistoryTimeline.commitTheme expects a ThemeId');
+  commitTheme(nextTheme, optionalNextLayout = null) {
+    if (!isValidThemeToken(nextTheme)) {
+      throw new TypeError('HistoryTimeline.commitTheme expects a ThemeSpec or ThemeId');
     }
     const current = this.getCurrentFrame();
-    if (current.themeId.equals(nextThemeId)) {
+    const effectiveLayout = optionalNextLayout ?? current.layoutSpec;
+    if (!(effectiveLayout instanceof LayoutSpec)) {
+      throw new TypeError('HistoryTimeline.commitTheme optional layout must be LayoutSpec');
+    }
+
+    if (
+      current.themeId.equals(nextTheme) &&
+      current.layoutSpec.equals(effectiveLayout)
+    ) {
+      return Object.freeze({ tag: HistoryMoveTag.NoChange, timeline: this });
+    }
+
+    const kept = this.#frames.slice(0, this.#cursor + 1);
+    const nextStepIndex = this.#cursor + 1;
+    const label =
+      nextTheme instanceof ThemeSpec
+        ? `${nextTheme.title.get()} (${nextTheme.getCode()})`
+        : themeCodeOf(nextTheme);
+    const nextFrame = createFrame(
+      nextStepIndex,
+      current.card,
+      nextTheme,
+      effectiveLayout,
+      null,
+      'theme',
+      `Switched theme -> ${label}`,
+    );
+    return Object.freeze({
+      tag: HistoryMoveTag.Moved,
+      timeline: new HistoryTimeline(ConstructToken, [...kept, nextFrame], nextStepIndex),
+    });
+  }
+
+  commitLayout(nextLayout, summary = null) {
+    if (!(nextLayout instanceof LayoutSpec)) {
+      throw new TypeError('HistoryTimeline.commitLayout expects a LayoutSpec');
+    }
+    const current = this.getCurrentFrame();
+    if (current.layoutSpec.equals(nextLayout)) {
       return Object.freeze({ tag: HistoryMoveTag.NoChange, timeline: this });
     }
     const kept = this.#frames.slice(0, this.#cursor + 1);
@@ -130,10 +203,11 @@ export class HistoryTimeline {
     const nextFrame = createFrame(
       nextStepIndex,
       current.card,
-      nextThemeId,
+      current.themeId,
+      nextLayout,
       null,
-      'theme',
-      `Switched theme -> ${nextThemeId.get()}`,
+      'layout',
+      summary ?? `Layout -> ${nextLayout.describe()}`,
     );
     return Object.freeze({
       tag: HistoryMoveTag.Moved,

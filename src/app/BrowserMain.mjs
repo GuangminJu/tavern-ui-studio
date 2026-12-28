@@ -1,8 +1,16 @@
 import { REGION_NAMES } from '../data/WorldCard.mjs';
 import { escapeHtml, RegionView } from '../ui/RegionView.mjs';
 import { ThemeCatalog } from '../ui/ThemeCatalog.mjs';
-import { WORLD_PRESETS } from './Presets.mjs';
+import { UNSEEN_WORLD_SAMPLES, WORLD_PRESETS } from './Presets.mjs';
 import { SessionActionTag, StudioSession } from './StudioSession.mjs';
+
+const BILINGUAL_NL_CHIPS = Object.freeze([
+  '把状态栏改成双列紧凑布局，对话置顶',
+  '把第一个状态栏降到 32，标为危险',
+  'Rewrite dialogue to: "Hold still—that signal is coming from inside the sealed vault."',
+  '把第二个选项改成「切断主电源潜入通风井」，风险设为「极危」',
+  'Restore classic stack layout with comfortable spacing and 1-column meters',
+]);
 
 function injectCardStylesheet() {
   if (document.getElementById('peachland-card-styles')) {
@@ -50,7 +58,15 @@ function boot() {
     cardMount: document.getElementById('card-stage-mount'),
     stageFrame: document.getElementById('preview-device-frame'),
     presetSelect: document.getElementById('preset-select'),
+    unseenSampleChips: document.getElementById('unseen-sample-chips'),
+    synthesizeBtn: document.getElementById('synthesize-world-btn'),
+    heritageResetBtn: document.getElementById('restore-heritage-themes-btn'),
+    synthesisBanner: document.getElementById('synthesis-report-banner'),
     themeButtonsWrap: document.getElementById('theme-buttons'),
+    layoutArrangementSelect: document.getElementById('layout-arrangement-select'),
+    layoutDensitySelect: document.getElementById('layout-density-select'),
+    layoutMeterColsBtn: document.getElementById('layout-meter-cols-btn'),
+    layoutChoiceModeBtn: document.getElementById('layout-choice-mode-btn'),
     viewportMobileBtn: document.getElementById('viewport-mobile-btn'),
     viewportDesktopBtn: document.getElementById('viewport-desktop-btn'),
     undoBtn: document.getElementById('undo-btn'),
@@ -59,7 +75,8 @@ function boot() {
     historyList: document.getElementById('history-trail'),
     directiveForm: document.getElementById('directive-form'),
     directiveInput: document.getElementById('directive-input'),
-    quickChips: document.getElementById('quick-directive-chips'),
+    nlChips: document.getElementById('quick-directive-chips'),
+    transcriptList: document.getElementById('conversation-transcript'),
     runEightBtn: document.getElementById('run-eight-proof-btn'),
     stressOverflowBtn: document.getElementById('stress-overflow-btn'),
     auditBody: document.getElementById('region-audit-tbody'),
@@ -67,9 +84,15 @@ function boot() {
     statusLine: document.getElementById('status-feedback'),
     jsonTextarea: document.getElementById('world-json-editor'),
     applyJsonBtn: document.getElementById('apply-world-json-btn'),
+    byokEndpoint: document.getElementById('byok-endpoint-input'),
+    byokModel: document.getElementById('byok-model-input'),
+    byokKey: document.getElementById('byok-key-input'),
+    byokArmBtn: document.getElementById('byok-arm-btn'),
+    byokClearBtn: document.getElementById('byok-clear-btn'),
+    byokBadge: document.getElementById('byok-status-badge'),
   };
 
-  // Populate preset options
+  // Populate heritage presets
   dom.presetSelect.innerHTML = WORLD_PRESETS.map(
     (item) =>
       `<option value="${escapeHtml(item.id)}"${
@@ -77,35 +100,79 @@ function boot() {
       }>${escapeHtml(item.label)}</option>`,
   ).join('');
 
-  // Populate theme buttons
-  dom.themeButtonsWrap.innerHTML = ThemeCatalog.listSpecs()
-    .map(
-      (spec) => `<button type="button" class="st-theme-btn" data-theme-target="${escapeHtml(spec.id)}">
-        <span class="st-theme-btn-title">${escapeHtml(spec.title)}</span>
-        <span class="st-theme-btn-sub">${escapeHtml(spec.eraTag)}</span>
-      </button>`,
-    )
-    .join('');
+  // Populate unseen raw SillyTavern / World-JSON paste chips
+  dom.unseenSampleChips.innerHTML = UNSEEN_WORLD_SAMPLES.map(
+    (sample) =>
+      `<button type="button" class="st-chip-btn" data-unseen-id="${escapeHtml(
+        sample.id,
+      )}">Paste &amp; Synthesize: ${escapeHtml(sample.label)}</button>`,
+  ).join('');
+
+  function renderThemeButtons() {
+    const activeCode = session.getThemeSpec().getCode();
+    dom.themeButtonsWrap.innerHTML = session
+      .getAvailableThemes()
+      .map((spec, idx) => {
+        const p = spec.palette;
+        const swatches = [
+          p.surface.get(),
+          p.inkStrong.get(),
+          p.accentPrimary.get(),
+          p.fillVital.get(),
+        ]
+          .map(
+            (hex) =>
+              `<span class="st-swatch" style="background:${escapeHtml(hex)}" title="${escapeHtml(
+                hex,
+              )}"></span>`,
+          )
+          .join('');
+
+        return `<button type="button" class="st-theme-btn" data-theme-target="${escapeHtml(
+          spec.getCode(),
+        )}" aria-pressed="${String(spec.getCode() === activeCode)}">
+          <div class="st-theme-btn-top">
+            <span class="st-theme-dir-num">DIR 0${idx + 1}</span>
+            <span class="st-swatches">${swatches}</span>
+          </div>
+          <span class="st-theme-btn-title">${escapeHtml(spec.title.get())}</span>
+          <span class="st-theme-btn-sub">${escapeHtml(spec.eraTag.get())} · ${escapeHtml(
+            spec.defaultLayout.arrangement,
+          )}</span>
+        </button>`;
+      })
+      .join('');
+  }
 
   function renderQuickChips() {
-    dom.quickChips.innerHTML = activePreset.guidedEightEdits
-      .slice(0, 4)
-      .map(
-        (cmd, idx) =>
-          `<button type="button" class="st-chip-btn" data-directive="${escapeHtml(
-            cmd,
-          )}">Turn ${idx + 1}: ${escapeHtml(cmd.slice(0, 38))}${
-            cmd.length > 38 ? '…' : ''
-          }</button>`,
-      )
-      .join('');
+    dom.nlChips.innerHTML = BILINGUAL_NL_CHIPS.map(
+      (promptText) =>
+        `<button type="button" class="st-chip-btn" data-directive="${escapeHtml(
+          promptText,
+        )}">${escapeHtml(promptText)}</button>`,
+    ).join('');
   }
 
   function mountFullCard() {
     dom.cardMount.innerHTML = RegionView.renderFullCard(
       session.getCard(),
-      session.getThemeId(),
+      session.getThemeSpec(),
+      session.getLayoutSpec(),
     );
+  }
+
+  // Zero-DOM-swap container layout update: all 6 <section class="pl-region"> nodes remain ===!
+  function syncCardLayoutAttributesOnly() {
+    const cardEl = dom.cardMount.querySelector('.pl-card');
+    if (!cardEl) {
+      mountFullCard();
+      return;
+    }
+    const layout = session.getLayoutSpec();
+    cardEl.setAttribute('data-arrangement', layout.arrangement);
+    cardEl.setAttribute('data-density', layout.density);
+    cardEl.setAttribute('data-meter-cols', String(layout.meterColumns));
+    cardEl.setAttribute('data-choice-layout', layout.choiceLayout);
   }
 
   // Surgical single-region DOM replacement: all 5 untouched <section data-region="...">
@@ -127,19 +194,39 @@ function boot() {
     regionSection.innerHTML = RegionView.renderRegionInner(
       session.getCard(),
       regionName,
-      session.getThemeId(),
+      session.getThemeSpec(),
     );
     regionSection.setAttribute('data-just-patched', 'true');
   }
 
-  function syncWorkbenchChrome(isRejected = false) {
-    const currentTheme = session.getThemeId().get();
+  function syncWorkbenchChrome(isRejected = false, preserveJsonEditor = false) {
     const currentViewport = session.getViewportMode().get();
+    const layout = session.getLayoutSpec();
     const timeline = session.getTimeline();
     const frames = timeline.getFrames();
     const cursor = timeline.getCursor();
     const canUndo = session.getUndoJudgement();
     const canRedo = session.getRedoJudgement();
+
+    renderThemeButtons();
+
+    const report = session.getSynthesisReport();
+    if (report) {
+      dom.synthesisBanner.hidden = false;
+      dom.synthesisBanner.textContent = `[${report.source.toUpperCase()}] Detected "${
+        report.familyLabel
+      }" for "${report.worldTitle}" · Generated ${
+        report.themeCount
+      } bespoke non-slop themes & layouts.`;
+    } else {
+      dom.synthesisBanner.hidden = true;
+    }
+
+    dom.layoutArrangementSelect.value = layout.arrangement;
+    dom.layoutDensitySelect.value = layout.density;
+    dom.layoutMeterColsBtn.textContent = `Meters: ${layout.meterColumns}-Col`;
+    dom.layoutChoiceModeBtn.textContent =
+      layout.choiceLayout === 'compact-grid' ? 'Choices: 2-Col Grid' : 'Choices: Stacked';
 
     dom.stageFrame.setAttribute('data-viewport-mode', currentViewport);
     dom.viewportMobileBtn.setAttribute(
@@ -151,11 +238,6 @@ function boot() {
       String(currentViewport === 'desktop-studio'),
     );
 
-    for (const btn of dom.themeButtonsWrap.querySelectorAll('[data-theme-target]')) {
-      const target = btn.getAttribute('data-theme-target');
-      btn.setAttribute('aria-pressed', String(target === currentTheme));
-    }
-
     dom.undoBtn.disabled = !canUndo;
     dom.undoBtn.title = canUndo ? `Undo: ${canUndo.targetSummary}` : 'At initial baseline';
     dom.redoBtn.disabled = !canRedo;
@@ -166,17 +248,33 @@ function boot() {
       .map((frame, index) => {
         const stateAttr =
           index === cursor ? 'current' : index < cursor ? 'past' : 'future';
-        const regionBadge = frame.touchedRegion
-          ? `<span class="st-trail-region">[${escapeHtml(frame.touchedRegion)}]</span>`
-          : '<span class="st-trail-region">[root]</span>';
+        const tagText = frame.touchedRegion ?? frame.targetKey ?? 'root';
         return `<li class="st-trail-item" data-step-state="${stateAttr}">
           <span class="st-trail-num">#${frame.stepIndex}</span>
-          ${regionBadge}
+          <span class="st-trail-region">[${escapeHtml(tagText)}]</span>
           <span class="st-trail-summary">${escapeHtml(frame.summary)}</span>
         </li>`;
       })
       .reverse()
       .join('');
+
+    const chatLog = session.getConversationLog();
+    dom.transcriptList.innerHTML =
+      chatLog.length === 0
+        ? '<li class="st-chat-empty">Enter any Chinese or English instruction above (layout shift, theme switch, or single-region edit).</li>'
+        : chatLog
+            .slice(-6)
+            .map(
+              (turn) => `<li class="st-chat-turn">
+                <div class="st-chat-user"><strong>Turn ${turn.turnNumber} (${escapeHtml(
+                  turn.engine,
+                )}):</strong> ${escapeHtml(turn.userPrompt)}</div>
+                <div class="st-chat-agent">${turn.badges
+                  .map((b) => `<span class="st-chat-badge">${escapeHtml(b)}</span>`)
+                  .join(' ')} <span>${escapeHtml(turn.reply)}</span></div>
+              </li>`,
+            )
+            .join('');
 
     const auditRows = session.getRegionAuditRows();
     dom.auditBody.innerHTML = auditRows
@@ -194,44 +292,52 @@ function boot() {
       })
       .join('');
 
+    dom.byokBadge.textContent = session.getByokStatusLabel();
+    dom.byokClearBtn.disabled = !session.hasByokArmed();
+
     dom.statusLine.textContent = session.getLastStatusMessage();
     dom.statusLine.setAttribute('data-status-tone', isRejected ? 'error' : 'ok');
 
-    if (!isRejected) {
+    if (!isRejected && !preserveJsonEditor) {
       dom.jsonTextarea.value = JSON.stringify(session.getCard().toPlainObject(), null, 2);
     }
   }
 
-  function reactToOutcome(outcome) {
+  function reactToOutcome(outcome, preserveJsonEditor = false) {
     switch (outcome.tag) {
       case SessionActionTag.FullMount:
       case SessionActionTag.ThemeChanged:
         mountFullCard();
-        syncWorkbenchChrome(false);
+        syncWorkbenchChrome(false, preserveJsonEditor);
+        break;
+      case SessionActionTag.LayoutChanged:
+        syncCardLayoutAttributesOnly();
+        syncWorkbenchChrome(false, preserveJsonEditor);
         break;
       case SessionActionTag.RegionPatched:
+        syncCardLayoutAttributesOnly();
         patchSingleDomRegion(outcome.touchedRegion);
-        syncWorkbenchChrome(false);
+        syncWorkbenchChrome(false, preserveJsonEditor);
         break;
       case SessionActionTag.ViewportChanged:
       case SessionActionTag.NoOp:
-        syncWorkbenchChrome(false);
+        syncWorkbenchChrome(false, preserveJsonEditor);
         break;
       case SessionActionTag.Rejected:
-        syncWorkbenchChrome(true);
+        syncWorkbenchChrome(true, true);
         break;
       default:
         throw new Error(`Unhandled SessionActionTag: ${String(outcome.tag)}`);
     }
   }
 
-  // Event bindings at browser boundary
+  // Preset selection
   dom.presetSelect.addEventListener('change', () => {
     const chosen = WORLD_PRESETS.find((item) => item.id === dom.presetSelect.value);
     if (!chosen) return;
     activePreset = chosen;
-    renderQuickChips();
     dom.proofBanner.hidden = true;
+    session.restoreHeritageThemes();
     const outcome = session.loadWorldJson(
       JSON.stringify(chosen.worldJson),
       chosen.id,
@@ -240,10 +346,84 @@ function boot() {
     reactToOutcome(outcome);
   });
 
+  // Unseen World-JSON paste & 3-direction synthesis chips
+  dom.unseenSampleChips.addEventListener('click', async (event) => {
+    const btn = event.target.closest('[data-unseen-id]');
+    if (!btn) return;
+    const sample = UNSEEN_WORLD_SAMPLES.find(
+      (item) => item.id === btn.getAttribute('data-unseen-id'),
+    );
+    if (!sample) return;
+    const rawText = JSON.stringify(sample.rawJson, null, 2);
+    dom.jsonTextarea.value = rawText;
+    dom.proofBanner.hidden = true;
+    const outcome = await session.synthesizeViaByokIfArmed(rawText);
+    reactToOutcome(outcome, true);
+  });
+
+  dom.synthesizeBtn.addEventListener('click', async () => {
+    dom.proofBanner.hidden = true;
+    const outcome = await session.synthesizeViaByokIfArmed(dom.jsonTextarea.value);
+    reactToOutcome(outcome, true);
+  });
+
+  dom.heritageResetBtn.addEventListener('click', () => {
+    reactToOutcome(session.restoreHeritageThemes());
+  });
+
+  dom.applyJsonBtn.addEventListener('click', () => {
+    dom.proofBanner.hidden = true;
+    reactToOutcome(session.loadWorldJson(dom.jsonTextarea.value, 'custom-editor-json'));
+  });
+
+  // Theme selection (adopts theme's default layout when user picks a synthesized direction)
   dom.themeButtonsWrap.addEventListener('click', (event) => {
     const target = event.target.closest('[data-theme-target]');
     if (!target) return;
-    reactToOutcome(session.switchTheme(target.getAttribute('data-theme-target')));
+    const code = target.getAttribute('data-theme-target');
+    const adoptLayout = Boolean(session.getSynthesisReport());
+    reactToOutcome(session.switchTheme(code, adoptLayout));
+  });
+
+  // Layout controls (zero DOM region swaps, undoable on timeline)
+  dom.layoutArrangementSelect.addEventListener('change', () => {
+    reactToOutcome(session.updateLayout({ arrangement: dom.layoutArrangementSelect.value }));
+  });
+
+  dom.layoutDensitySelect.addEventListener('change', () => {
+    reactToOutcome(session.updateLayout({ density: dom.layoutDensitySelect.value }));
+  });
+
+  dom.layoutMeterColsBtn.addEventListener('click', () => {
+    const nextCols = session.getLayoutSpec().meterColumns === 1 ? 2 : 1;
+    reactToOutcome(session.updateLayout({ meterColumns: nextCols }));
+  });
+
+  dom.layoutChoiceModeBtn.addEventListener('click', () => {
+    const nextMode =
+      session.getLayoutSpec().choiceLayout === 'stacked-ledger'
+        ? 'compact-grid'
+        : 'stacked-ledger';
+    reactToOutcome(session.updateLayout({ choiceLayout: nextMode }));
+  });
+
+  // Memory-only BYOK controls
+  dom.byokArmBtn.addEventListener('click', () => {
+    const outcome = session.armByokInMemory({
+      endpointUrl: dom.byokEndpoint.value,
+      apiKey: dom.byokKey.value,
+      model: dom.byokModel.value,
+    });
+    // Immediately scrub raw key from DOM input field after arming in private ApiSecret memory
+    if (outcome.tag !== SessionActionTag.Rejected) {
+      dom.byokKey.value = '';
+    }
+    reactToOutcome(outcome, true);
+  });
+
+  dom.byokClearBtn.addEventListener('click', () => {
+    dom.byokKey.value = '';
+    reactToOutcome(session.clearByokFromMemory(), true);
   });
 
   dom.viewportMobileBtn.addEventListener('click', () => {
@@ -262,32 +442,33 @@ function boot() {
     reactToOutcome(session.redo());
   });
 
-  dom.directiveForm.addEventListener('submit', (event) => {
+  // Multi-turn NL conversation & directive submit
+  dom.directiveForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const text = dom.directiveInput.value.trim();
     if (!text) return;
-    const outcome = session.executeDirective(text);
+    const outcome = await session.executeConversationTurnAsync(text);
     reactToOutcome(outcome);
-    if (outcome.tag === SessionActionTag.RegionPatched) {
+    if (outcome.tag !== SessionActionTag.Rejected) {
       dom.directiveInput.value = '';
     }
   });
 
-  dom.quickChips.addEventListener('click', (event) => {
+  dom.nlChips.addEventListener('click', async (event) => {
     const btn = event.target.closest('[data-directive]');
     if (!btn) return;
-    const directive = btn.getAttribute('data-directive');
-    dom.directiveInput.value = directive;
-    reactToOutcome(session.executeDirective(directive));
+    const promptText = btn.getAttribute('data-directive');
+    dom.directiveInput.value = promptText;
+    const outcome = await session.executeConversationTurnAsync(promptText);
+    reactToOutcome(outcome);
   });
 
-  // Clicking an interactive choice button inside the rendered RPG card previews editing or selecting it
   dom.cardMount.addEventListener('click', (event) => {
     const choiceBtn = event.target.closest('[data-choice-action]');
     if (!choiceBtn) return;
     const slotId = choiceBtn.getAttribute('data-choice-action');
     dom.directiveInput.value = `@choice ${slotId} riskTag="SELECTED"`;
-    dom.statusLine.textContent = `Prepared localized patch directive for choices[${slotId}] — click Apply Patch to commit`;
+    dom.statusLine.textContent = `Prepared localized patch for choices[${slotId}] — click Send Turn to commit`;
   });
 
   // 1-Click 8-Consecutive-Edits Live Immutability & DOM Identity Verification
@@ -295,7 +476,7 @@ function boot() {
     session.loadWorldJson(
       JSON.stringify(activePreset.worldJson),
       activePreset.id,
-      session.getThemeId().get(),
+      session.getThemeSpec().getCode(),
     );
     mountFullCard();
 
@@ -376,11 +557,6 @@ function boot() {
       }
     }
     syncWorkbenchChrome(false);
-  });
-
-  dom.applyJsonBtn.addEventListener('click', () => {
-    dom.proofBanner.hidden = true;
-    reactToOutcome(session.loadWorldJson(dom.jsonTextarea.value, 'custom-editor-json'));
   });
 
   renderQuickChips();

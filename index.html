@@ -35,7 +35,6 @@
       font-family: var(--desk-sans);
     }
 
-    /* Card-only pure 390x844 mobile audit mode (?mode=card) */
     body[data-display-mode="card-only"] .st-workbench-sidebar,
     body[data-display-mode="card-only"] .st-masthead,
     body[data-display-mode="card-only"] .st-stage-toolbar {
@@ -63,7 +62,6 @@
       background: transparent !important;
     }
 
-    /* Studio Masthead */
     .st-masthead {
       display: flex;
       flex-wrap: wrap;
@@ -109,9 +107,9 @@
 
     .st-select {
       max-width: 100%;
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-family: var(--desk-sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--desk-ink);
       background: var(--desk-well);
@@ -120,9 +118,9 @@
 
     .st-btn {
       cursor: pointer;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-family: var(--desk-mono);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--desk-ink);
       background: var(--desk-panel);
@@ -159,12 +157,11 @@
       background: #7c2417;
     }
 
-    /* Main 2-Column Studio Grid */
     .st-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
       gap: 18px;
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 0 auto;
       padding: 16px 18px 28px;
       align-items: start;
@@ -184,17 +181,17 @@
     .st-workbench-sidebar {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       min-width: 0;
     }
 
     .st-panel {
       background: var(--desk-panel);
       border: 1px solid var(--desk-rule-strong);
-      padding: 13px 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
@@ -204,7 +201,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 6px;
-      padding-bottom: 7px;
+      padding-bottom: 6px;
       border-bottom: 1px solid var(--desk-rule);
     }
 
@@ -222,7 +219,6 @@
       color: var(--desk-muted);
     }
 
-    /* Theme Switcher Grid */
     .st-theme-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -243,7 +239,7 @@
       border: 1px solid var(--desk-rule);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
     }
 
@@ -252,20 +248,57 @@
       border: 2px solid var(--desk-accent);
     }
 
+    .st-theme-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .st-theme-dir-num {
+      font-family: var(--desk-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--desk-accent);
+    }
+
+    .st-swatches {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .st-swatch {
+      width: 11px;
+      height: 11px;
+      border: 1px solid rgba(25, 25, 22, 0.35);
+      display: inline-block;
+    }
+
     .st-theme-btn-title {
       font-family: var(--desk-serif);
       font-size: 13px;
       font-weight: 700;
       color: var(--desk-ink);
+      overflow-wrap: anywhere;
     }
 
     .st-theme-btn-sub {
       font-family: var(--desk-mono);
       font-size: 10px;
       color: var(--desk-muted);
+      overflow-wrap: anywhere;
     }
 
-    /* Agent Command Form */
+    .st-layout-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--desk-rule);
+    }
+
     .st-directive-form {
       display: flex;
       gap: 7px;
@@ -282,7 +315,7 @@
     .st-input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
+      padding: 7px 9px;
       font-family: var(--desk-mono);
       font-size: 12px;
       color: var(--desk-ink);
@@ -318,6 +351,7 @@
     .st-action-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
     }
 
@@ -337,7 +371,7 @@
     }
 
     .st-proof-banner {
-      padding: 9px 11px;
+      padding: 8px 10px;
       font-family: var(--desk-mono);
       font-size: 11.5px;
       line-height: 1.45;
@@ -347,7 +381,79 @@
       overflow-wrap: anywhere;
     }
 
-    /* Audit Table */
+    .st-chat-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 145px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .st-chat-empty {
+      font-size: 11.5px;
+      color: var(--desk-muted);
+      font-style: italic;
+    }
+
+    .st-chat-turn {
+      padding: 6px 8px;
+      background: var(--desk-well);
+      border-left: 3px solid var(--desk-rule-strong);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .st-chat-agent {
+      font-family: var(--desk-mono);
+      font-size: 10.5px;
+      color: var(--desk-muted);
+    }
+
+    .st-chat-badge {
+      display: inline-block;
+      padding: 0 5px;
+      background: #1b1a17;
+      color: #f5f2ea;
+      font-weight: 700;
+    }
+
+    .st-byok-details {
+      border: 1px dashed var(--desk-rule-strong);
+      padding: 7px 9px;
+      background: var(--desk-well);
+      font-size: 11.5px;
+    }
+
+    .st-byok-summary {
+      cursor: pointer;
+      font-family: var(--desk-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .st-byok-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .st-byok-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     .st-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -379,7 +485,7 @@
 
     .st-mono {
       font-family: var(--desk-mono);
-      font-size: 11.5px;
+      font-size: 11px;
     }
 
     .st-badge-intact {
@@ -404,12 +510,11 @@
       border: 1px solid #9c3323;
     }
 
-    /* History Trail */
     .st-trail-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      max-height: 150px;
+      max-height: 135px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -454,21 +559,19 @@
       white-space: nowrap;
     }
 
-    /* JSON Editor */
     .st-json-editor {
       width: 100%;
-      min-height: 150px;
+      min-height: 135px;
       resize: vertical;
       padding: 8px 10px;
       font-family: var(--desk-mono);
       font-size: 11.5px;
-      line-height: 1.45;
+      line-height: 1.42;
       color: var(--desk-ink);
       background: #fffdf9;
       border: 1px solid var(--desk-rule-strong);
     }
 
-    /* Right Column: Live Card Stage */
     .st-stage-column {
       display: flex;
       flex-direction: column;
@@ -551,41 +654,95 @@
 <body>
   <header class="st-masthead">
     <div class="st-brand">
-      <span class="st-brand-kicker">Peachland AI · Tavern World-JSON Beautification Agent</span>
-      <h1 class="st-brand-title">Multi-Theme RPG Card Generator &amp; Immutable Partial-Patch Studio</h1>
+      <span class="st-brand-kicker">Peachland AI · Tavern World-JSON Beautification Agent v2</span>
+      <h1 class="st-brand-title">Unseen World 3-Theme Synthesis, Bilingual NL Layout &amp; Partial-Patch Studio</h1>
     </div>
     <div class="st-masthead-controls">
-      <label for="preset-select" class="st-mono">World-JSON:</label>
+      <label for="preset-select" class="st-mono">Baseline Preset:</label>
       <select id="preset-select" class="st-select"></select>
     </div>
   </header>
 
   <main class="st-layout">
     <aside class="st-workbench-sidebar">
+      <section class="st-panel" aria-labelledby="panel-json-heading">
+        <div class="st-panel-head">
+          <h2 id="panel-json-heading" class="st-panel-title">1 · Paste Any Unseen World-JSON / chara_card_v2 → Synthesize 3 Themes</h2>
+          <span class="st-panel-hint">Works zero-key out-of-the-box or via memory-only BYOK</span>
+        </div>
+        <div id="unseen-sample-chips" class="st-chips-wrap"></div>
+        <textarea id="world-json-editor" class="st-json-editor" spellcheck="false" aria-label="Paste any Tavern World-JSON or SillyTavern chara_card_v2 JSON"></textarea>
+        <div class="st-action-row">
+          <button type="button" id="synthesize-world-btn" class="st-btn st-btn-accent">
+            Analyze World &amp; Synthesize 3 Bespoke Themes
+          </button>
+          <button type="button" id="apply-world-json-btn" class="st-btn">
+            Parse World-JSON (Keep Active Theme)
+          </button>
+          <button type="button" id="restore-heritage-themes-btn" class="st-btn">
+            Reset to 3 Heritage Themes
+          </button>
+        </div>
+        <div id="synthesis-report-banner" class="st-proof-banner" hidden></div>
+
+        <details class="st-byok-details">
+          <summary class="st-byok-summary">
+            <span>Optional BYOK LLM Endpoint (OpenAI / DeepSeek Compatible)</span>
+            <span id="byok-status-badge" class="st-mono">ZERO-KEY ENGINE ACTIVE</span>
+          </summary>
+          <div class="st-byok-grid">
+            <input id="byok-endpoint-input" class="st-input" type="url" value="https://api.deepseek.com/v1" aria-label="OpenAI-compatible API base URL" />
+            <input id="byok-model-input" class="st-input" type="text" value="deepseek-chat" aria-label="Model identifier" />
+          </div>
+          <div class="st-action-row" style="margin-top:7px;">
+            <input id="byok-key-input" class="st-input" type="password" autocomplete="off" placeholder="sk-... (stored in private ApiSecret RAM only; never in localStorage or logs)" aria-label="Memory-only BYOK API Key" />
+            <button type="button" id="byok-arm-btn" class="st-btn st-btn-primary">Arm in RAM</button>
+            <button type="button" id="byok-clear-btn" class="st-btn" disabled>Purge Key</button>
+          </div>
+        </details>
+      </section>
+
       <section class="st-panel" aria-labelledby="panel-themes-heading">
         <div class="st-panel-head">
-          <h2 id="panel-themes-heading" class="st-panel-title">1 · Art-Directed Themes (Anti-AI-Slop)</h2>
-          <span class="st-panel-hint">Pure presentation over shared WorldCard IR</span>
+          <h2 id="panel-themes-heading" class="st-panel-title">2 · Active 3-Direction Art &amp; Layout Proposals</h2>
+          <span class="st-panel-hint">Anti-AI-slop contrast &amp; palette verified</span>
         </div>
         <div id="theme-buttons" class="st-theme-grid"></div>
+        <div class="st-layout-bar">
+          <span class="st-mono">LAYOUT:</span>
+          <select id="layout-arrangement-select" class="st-select" aria-label="Card section arrangement">
+            <option value="chronicle-stack">Arrangement: Chronicle Stack</option>
+            <option value="dialogue-first">Arrangement: Dialogue-First</option>
+            <option value="split-hud">Arrangement: Split-HUD</option>
+            <option value="tactical-grid">Arrangement: Tactical-Grid</option>
+          </select>
+          <select id="layout-density-select" class="st-select" aria-label="Card spacing density">
+            <option value="compact">Density: Compact</option>
+            <option value="comfortable">Density: Comfortable</option>
+            <option value="airy">Density: Airy</option>
+          </select>
+          <button type="button" id="layout-meter-cols-btn" class="st-btn">Meters: 1-Col</button>
+          <button type="button" id="layout-choice-mode-btn" class="st-btn">Choices: Stacked</button>
+        </div>
       </section>
 
       <section class="st-panel" aria-labelledby="panel-patch-heading">
         <div class="st-panel-head">
-          <h2 id="panel-patch-heading" class="st-panel-title">2 · Localized Partial-Patch Agent Turn</h2>
-          <span class="st-panel-hint">Verify → Prepare → Commit single region</span>
+          <h2 id="panel-patch-heading" class="st-panel-title">3 · Multi-Turn Natural-Language Dialogue (中文 / English)</h2>
+          <span class="st-panel-hint">Layout shifts + surgical single-region edits</span>
         </div>
         <form id="directive-form" class="st-directive-form">
           <input
             id="directive-input"
             class="st-input"
             type="text"
-            placeholder='@meter sanity current=42  or  {"kind":"patch-actor-field","field":"disposition","value":"Allied"}'
-            aria-label="Agent localized patch directive or JSON tool-call"
+            placeholder='例：把状态栏改成双列紧凑布局，对话置顶 / 把理智降到 35 / Rewrite dialogue to "..."'
+            aria-label="Multi-turn natural language instruction or @directive"
           />
-          <button type="submit" class="st-btn st-btn-primary">Apply Patch</button>
+          <button type="submit" class="st-btn st-btn-primary">Send Turn</button>
         </form>
         <div id="quick-directive-chips" class="st-chips-wrap"></div>
+        <ul id="conversation-transcript" class="st-chat-list"></ul>
         <div class="st-action-row">
           <button type="button" id="run-eight-proof-btn" class="st-btn st-btn-accent">
             Run 8-Edit Immutability Proof
@@ -600,8 +757,8 @@
 
       <section class="st-panel" aria-labelledby="panel-audit-heading">
         <div class="st-panel-head">
-          <h2 id="panel-audit-heading" class="st-panel-title">3 · 6-Region Immutability &amp; DOM Patch Ledger</h2>
-          <span class="st-panel-hint">Untouched regions retain === &amp; 0 DOM swaps</span>
+          <h2 id="panel-audit-heading" class="st-panel-title">4 · 6-Region Immutability &amp; DOM Swap Ledger</h2>
+          <span class="st-panel-hint">Layout turns: 0 swaps · Slot turns: 1 surgical swap</span>
         </div>
         <div class="st-table-wrap">
           <table class="st-audit-table">
@@ -620,7 +777,7 @@
 
       <section class="st-panel" aria-labelledby="panel-history-heading">
         <div class="st-panel-head">
-          <h2 id="panel-history-heading" class="st-panel-title">4 · Multi-Step Undo / Redo Timeline</h2>
+          <h2 id="panel-history-heading" class="st-panel-title">5 · Unified Multi-Step Undo / Redo (Layout + Theme + Region)</h2>
           <span id="history-step-meta" class="st-mono">Step 0 / 0</span>
         </div>
         <div class="st-action-row">
@@ -628,17 +785,6 @@
           <button type="button" id="redo-btn" class="st-btn" disabled>Redo →</button>
         </div>
         <ul id="history-trail" class="st-trail-list"></ul>
-      </section>
-
-      <section class="st-panel" aria-labelledby="panel-json-heading">
-        <div class="st-panel-head">
-          <h2 id="panel-json-heading" class="st-panel-title">5 · Tavern World-JSON Boundary Inspector</h2>
-          <span class="st-panel-hint">Parsed once at WorldReader boundary</span>
-        </div>
-        <textarea id="world-json-editor" class="st-json-editor" spellcheck="false" aria-label="Tavern World-JSON source"></textarea>
-        <div class="st-action-row">
-          <button type="button" id="apply-world-json-btn" class="st-btn">Parse &amp; Load World-JSON</button>
-        </div>
       </section>
     </aside>
 
