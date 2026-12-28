@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peachland Tavern-AI UI Beautification Agent Studio</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --desk-bg: #eae5da;
+      --desk-panel: #f5f2ea;
+      --desk-well: #ebe6da;
+      --desk-ink: #1b1a17;
+      --desk-muted: #5f5b52;
+      --desk-rule: #c8c1b1;
+      --desk-rule-strong: #272520;
+      --desk-accent: #9c3323;
+      --desk-ok: #265947;
+      --desk-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      --desk-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --desk-serif: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--desk-bg);
+      color: var(--desk-ink);
+      font-family: var(--desk-sans);
+    }
+
+    /* Card-only pure 390x844 mobile audit mode (?mode=card) */
+    body[data-display-mode="card-only"] .st-workbench-sidebar,
+    body[data-display-mode="card-only"] .st-masthead,
+    body[data-display-mode="card-only"] .st-stage-toolbar {
+      display: none !important;
+    }
+
+    body[data-display-mode="card-only"] .st-layout {
+      display: block;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    body[data-display-mode="card-only"] .st-stage-column {
+      padding: 8px;
+      align-items: stretch;
+    }
+
+    body[data-display-mode="card-only"] .st-device-frame {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: auto !important;
+      border: none !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    /* Studio Masthead */
+    .st-masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 18px;
+      background: var(--desk-panel);
+      border-bottom: 2px solid var(--desk-rule-strong);
+    }
+
+    .st-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .st-brand-kicker {
+      font-family: var(--desk-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--desk-accent);
+      font-weight: 700;
+    }
+
+    .st-brand-title {
+      margin: 0;
+      font-family: var(--desk-serif);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .st-masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .st-select {
+      max-width: 100%;
+      padding: 6px 10px;
+      font-family: var(--desk-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--desk-ink);
+      background: var(--desk-well);
+      border: 1px solid var(--desk-rule-strong);
+    }
+
+    .st-btn {
+      cursor: pointer;
+      padding: 6px 11px;
+      font-family: var(--desk-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--desk-ink);
+      background: var(--desk-panel);
+      border: 1px solid var(--desk-rule-strong);
+      transition: background-color 120ms ease;
+    }
+
+    .st-btn:hover:not(:disabled) {
+      background: #dfd8c8;
+    }
+
+    .st-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .st-btn-primary {
+      background: var(--desk-ink);
+      color: var(--desk-panel);
+    }
+
+    .st-btn-primary:hover:not(:disabled) {
+      background: var(--desk-accent);
+      border-color: var(--desk-accent);
+    }
+
+    .st-btn-accent {
+      background: var(--desk-accent);
+      border-color: var(--desk-accent);
+      color: #fffaf2;
+    }
+
+    .st-btn-accent:hover:not(:disabled) {
+      background: #7c2417;
+    }
+
+    /* Main 2-Column Studio Grid */
+    .st-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 18px;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .st-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px;
+        gap: 14px;
+      }
+      .st-masthead {
+        padding: 10px 12px;
+      }
+    }
+
+    .st-workbench-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .st-panel {
+      background: var(--desk-panel);
+      border: 1px solid var(--desk-rule-strong);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .st-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--desk-rule);
+    }
+
+    .st-panel-title {
+      margin: 0;
+      font-family: var(--desk-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .st-panel-hint {
+      font-size: 11.5px;
+      color: var(--desk-muted);
+    }
+
+    /* Theme Switcher Grid */
+    .st-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .st-theme-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .st-theme-btn {
+      cursor: pointer;
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--desk-well);
+      border: 1px solid var(--desk-rule);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .st-theme-btn[aria-pressed="true"] {
+      background: #fffdf8;
+      border: 2px solid var(--desk-accent);
+    }
+
+    .st-theme-btn-title {
+      font-family: var(--desk-serif);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--desk-ink);
+    }
+
+    .st-theme-btn-sub {
+      font-family: var(--desk-mono);
+      font-size: 10px;
+      color: var(--desk-muted);
+    }
+
+    /* Agent Command Form */
+    .st-directive-form {
+      display: flex;
+      gap: 7px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    @media (max-width: 520px) {
+      .st-directive-form {
+        flex-direction: column;
+      }
+    }
+
+    .st-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      font-family: var(--desk-mono);
+      font-size: 12px;
+      color: var(--desk-ink);
+      background: #fffdf9;
+      border: 1px solid var(--desk-rule-strong);
+    }
+
+    .st-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .st-chip-btn {
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 4px 8px;
+      font-family: var(--desk-mono);
+      font-size: 11px;
+      background: var(--desk-well);
+      color: var(--desk-ink);
+      border: 1px solid var(--desk-rule);
+    }
+
+    .st-chip-btn:hover {
+      border-color: var(--desk-rule-strong);
+      background: #e2dbc9;
+    }
+
+    .st-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .st-status-bar {
+      padding: 7px 10px;
+      font-family: var(--desk-mono);
+      font-size: 11.5px;
+      background: var(--desk-well);
+      border-left: 3px solid var(--desk-ok);
+      overflow-wrap: anywhere;
+    }
+
+    .st-status-bar[data-status-tone="error"] {
+      border-left-color: var(--desk-accent);
+      color: var(--desk-accent);
+      background: #f9ebe8;
+    }
+
+    .st-proof-banner {
+      padding: 9px 11px;
+      font-family: var(--desk-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: #e4efe9;
+      color: #184234;
+      border: 1px solid #265947;
+      overflow-wrap: anywhere;
+    }
+
+    /* Audit Table */
+    .st-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .st-audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .st-audit-table th,
+    .st-audit-table td {
+      text-align: left;
+      padding: 5px 7px;
+      border-bottom: 1px solid var(--desk-rule);
+    }
+
+    .st-audit-table th {
+      font-family: var(--desk-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      color: var(--desk-muted);
+    }
+
+    .st-audit-table tr[data-just-touched="true"] {
+      background: #f7e9df;
+    }
+
+    .st-mono {
+      font-family: var(--desk-mono);
+      font-size: 11.5px;
+    }
+
+    .st-badge-intact {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--desk-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1e523f;
+      background: #e1efe8;
+      border: 1px solid #265947;
+    }
+
+    .st-badge-patched {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--desk-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #8c2719;
+      background: #f8e6e2;
+      border: 1px solid #9c3323;
+    }
+
+    /* History Trail */
+    .st-trail-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .st-trail-item {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+      background: var(--desk-well);
+      border-left: 3px solid transparent;
+    }
+
+    .st-trail-item[data-step-state="current"] {
+      background: #fffdf8;
+      border-left-color: var(--desk-accent);
+      font-weight: 600;
+    }
+
+    .st-trail-item[data-step-state="future"] {
+      opacity: 0.5;
+    }
+
+    .st-trail-num,
+    .st-trail-region {
+      font-family: var(--desk-mono);
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    .st-trail-region {
+      color: var(--desk-accent);
+    }
+
+    .st-trail-summary {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* JSON Editor */
+    .st-json-editor {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 8px 10px;
+      font-family: var(--desk-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--desk-ink);
+      background: #fffdf9;
+      border: 1px solid var(--desk-rule-strong);
+    }
+
+    /* Right Column: Live Card Stage */
+    .st-stage-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .st-stage-toolbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--desk-panel);
+      border: 1px solid var(--desk-rule-strong);
+    }
+
+    .st-viewport-toggle {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .st-viewport-toggle .st-btn[aria-pressed="true"] {
+      background: var(--desk-ink);
+      color: var(--desk-panel);
+    }
+
+    .st-device-frame {
+      transition: width 180ms ease;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .st-device-frame[data-viewport-mode="mobile-390x844"] {
+      width: 390px;
+      min-height: 844px;
+      padding: 12px 10px;
+      background: #d8d1c2;
+      border: 2px solid #1b1a17;
+      box-shadow: 8px 8px 0 rgba(27, 26, 23, 0.16);
+    }
+
+    @media (max-width: 430px) {
+      .st-device-frame[data-viewport-mode="mobile-390x844"] {
+        width: 100%;
+        min-height: auto;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+    }
+
+    .st-device-frame[data-viewport-mode="desktop-studio"] {
+      width: 100%;
+      padding: 0;
+    }
+
+    .st-device-caption {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--desk-mono);
+      font-size: 10px;
+      color: var(--desk-muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    @media (max-width: 430px) {
+      .st-device-caption {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="st-masthead">
+    <div class="st-brand">
+      <span class="st-brand-kicker">Peachland AI · Tavern World-JSON Beautification Agent</span>
+      <h1 class="st-brand-title">Multi-Theme RPG Card Generator &amp; Immutable Partial-Patch Studio</h1>
+    </div>
+    <div class="st-masthead-controls">
+      <label for="preset-select" class="st-mono">World-JSON:</label>
+      <select id="preset-select" class="st-select"></select>
+    </div>
+  </header>
+
+  <main class="st-layout">
+    <aside class="st-workbench-sidebar">
+      <section class="st-panel" aria-labelledby="panel-themes-heading">
+        <div class="st-panel-head">
+          <h2 id="panel-themes-heading" class="st-panel-title">1 · Art-Directed Themes (Anti-AI-Slop)</h2>
+          <span class="st-panel-hint">Pure presentation over shared WorldCard IR</span>
+        </div>
+        <div id="theme-buttons" class="st-theme-grid"></div>
+      </section>
+
+      <section class="st-panel" aria-labelledby="panel-patch-heading">
+        <div class="st-panel-head">
+          <h2 id="panel-patch-heading" class="st-panel-title">2 · Localized Partial-Patch Agent Turn</h2>
+          <span class="st-panel-hint">Verify → Prepare → Commit single region</span>
+        </div>
+        <form id="directive-form" class="st-directive-form">
+          <input
+            id="directive-input"
+            class="st-input"
+            type="text"
+            placeholder='@meter sanity current=42  or  {"kind":"patch-actor-field","field":"disposition","value":"Allied"}'
+            aria-label="Agent localized patch directive or JSON tool-call"
+          />
+          <button type="submit" class="st-btn st-btn-primary">Apply Patch</button>
+        </form>
+        <div id="quick-directive-chips" class="st-chips-wrap"></div>
+        <div class="st-action-row">
+          <button type="button" id="run-eight-proof-btn" class="st-btn st-btn-accent">
+            Run 8-Edit Immutability Proof
+          </button>
+          <button type="button" id="stress-overflow-btn" class="st-btn">
+            Stress Extreme Meter Bounds
+          </button>
+        </div>
+        <div id="status-feedback" class="st-status-bar" role="status">Initializing studio…</div>
+        <div id="immutability-proof-banner" class="st-proof-banner" hidden></div>
+      </section>
+
+      <section class="st-panel" aria-labelledby="panel-audit-heading">
+        <div class="st-panel-head">
+          <h2 id="panel-audit-heading" class="st-panel-title">3 · 6-Region Immutability &amp; DOM Patch Ledger</h2>
+          <span class="st-panel-hint">Untouched regions retain === &amp; 0 DOM swaps</span>
+        </div>
+        <div class="st-table-wrap">
+          <table class="st-audit-table">
+            <thead>
+              <tr>
+                <th>Region</th>
+                <th>128-Bit Digest</th>
+                <th>IR Identity vs Origin</th>
+                <th>DOM Swaps</th>
+              </tr>
+            </thead>
+            <tbody id="region-audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="st-panel" aria-labelledby="panel-history-heading">
+        <div class="st-panel-head">
+          <h2 id="panel-history-heading" class="st-panel-title">4 · Multi-Step Undo / Redo Timeline</h2>
+          <span id="history-step-meta" class="st-mono">Step 0 / 0</span>
+        </div>
+        <div class="st-action-row">
+          <button type="button" id="undo-btn" class="st-btn" disabled>← Undo</button>
+          <button type="button" id="redo-btn" class="st-btn" disabled>Redo →</button>
+        </div>
+        <ul id="history-trail" class="st-trail-list"></ul>
+      </section>
+
+      <section class="st-panel" aria-labelledby="panel-json-heading">
+        <div class="st-panel-head">
+          <h2 id="panel-json-heading" class="st-panel-title">5 · Tavern World-JSON Boundary Inspector</h2>
+          <span class="st-panel-hint">Parsed once at WorldReader boundary</span>
+        </div>
+        <textarea id="world-json-editor" class="st-json-editor" spellcheck="false" aria-label="Tavern World-JSON source"></textarea>
+        <div class="st-action-row">
+          <button type="button" id="apply-world-json-btn" class="st-btn">Parse &amp; Load World-JSON</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="st-stage-column" aria-label="Live Tavern RPG Card Preview">
+      <div class="st-stage-toolbar">
+        <span class="st-mono">LIVE VIEWPORT TARGET</span>
+        <div class="st-viewport-toggle">
+          <button type="button" id="viewport-mobile-btn" class="st-btn" aria-pressed="true">
+            390 × 844 Mobile
+          </button>
+          <button type="button" id="viewport-desktop-btn" class="st-btn" aria-pressed="false">
+            Desktop Expanded
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-device-frame" class="st-device-frame" data-viewport-mode="mobile-390x844">
+        <div class="st-device-caption">
+          <span>VIEWPORT // 390 × 844 PX</span>
+          <span>SURGICAL [DATA-REGION] DOM</span>
+        </div>
+        <div id="card-stage-mount"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/app/BrowserMain.mjs"></script>
+</body>
+</html>
